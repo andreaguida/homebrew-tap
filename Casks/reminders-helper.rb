@@ -4,7 +4,7 @@ cask "reminders-helper" do
 
   url "https://github.com/andreaguida/remindershelper/releases/download/v#{version}/Reminders-Helper-#{version}.dmg"
   name "Reminders Helper"
-  desc "Quick Entry panel with Autofill for the macOS Reminders app"
+  desc "Quick entry panel with autofill for Apple Reminders"
   homepage "https://github.com/andreaguida/remindershelper"
 
   livecheck do
@@ -12,19 +12,16 @@ cask "reminders-helper" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Reminders Helper.app"
 
   # The app is open source and ad-hoc signed, not notarized by Apple:
   # remove the quarantine flag so it opens without the Gatekeeper warning.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Reminders Helper.app"],
-                   sudo: false
-    # Start the background agent (global shortcuts and menu bar icon)
-    system_command "/usr/bin/open",
-                   args: ["#{appdir}/Reminders Helper.app", "--args", "--start-agent"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-dr", "com.apple.quarantine", "{{appdir}}/Reminders Helper.app"],
+        must_succeed: false
   end
 
   uninstall quit:       [
@@ -34,7 +31,13 @@ cask "reminders-helper" do
             login_item: "Reminders Helper Agent"
 
   zap trash: [
-    "~/Library/Preferences/it.andreaguida.remindershelper.plist",
     "~/Library/Preferences/it.andreaguida.remindershelper.agent.plist",
+    "~/Library/Preferences/it.andreaguida.remindershelper.plist",
   ]
+
+  caveats <<~EOS
+    Open Reminders Helper once from Applications to turn on its global shortcuts:
+      ⌃⌥R    new reminder
+      ⌃⌥⇧R   new reminder with Autofill
+  EOS
 end
