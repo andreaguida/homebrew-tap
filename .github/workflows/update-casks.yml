@@ -1,0 +1,30 @@
+# Checks every day for a new Reminders Helper release and updates the cask
+name: Update casks
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update reminders-helper
+        run: |
+          set -euo pipefail
+          tag=$(curl -fsSL https://api.github.com/repos/andreaguida/remindershelper/releases/latest | jq -r .tag_name)
+          version="${tag#v}"
+          current=$(sed -n 's/^  version "\(.*\)"/\1/p' Casks/reminders-helper.rb)
+          if [ "$version" = "$current" ]; then echo "Up to date ($current)"; exit 0; fi
+          url="https://github.com/andreaguida/remindershelper/releases/download/${tag}/Reminders-Helper-${version}.dmg"
+          sha=$(curl -fsSL "$url" | sha256sum | cut -d' ' -f1)
+          sed -i "s/^  version \".*\"/  version \"${version}\"/; s/^  sha256 \".*\"/  sha256 \"${sha}\"/" Casks/reminders-helper.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "reminders-helper ${version}"
+          git push
