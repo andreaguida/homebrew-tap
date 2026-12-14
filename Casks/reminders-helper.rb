@@ -1,6 +1,6 @@
 cask "reminders-helper" do
-  version "1.3"
-  sha256 "dc461bb15d6c85d27d0e3f7882800a8ad2b5e8cbe66ee8fab9989e879ebbdaed"
+  version "1.3.3"
+  sha256 "58e974dfc28b07fa887dfdf64dde5e90f38a55f6b2007858cc34c0f86faee7f7"
 
   url "https://github.com/andreaguida/remindershelper/releases/download/v#{version}/Reminders-Helper-#{version}.dmg"
   name "Reminders Helper"
